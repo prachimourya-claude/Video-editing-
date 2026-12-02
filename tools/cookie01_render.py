@@ -11,7 +11,7 @@ from cookie_style import *
 
 UP, WORK, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 FPS = 30
-TOTAL = 62.5
+TOTAL = 53.0
 os.makedirs(WORK, exist_ok=True)
 
 
@@ -146,7 +146,7 @@ def pill_sprite(s, y, size=52, fill=PINK, color=WHITE, weight="Medium"):
 class CardScene:
     """Header text + footage inside a rounded white card (for laptop-screen clips)."""
 
-    def __init__(self, t0, t1, lines, colors, pill_txt, clip, y0=560, extra=None):
+    def __init__(self, t0, t1, lines, colors, pill_txt, clip, y0=560, extra=None, pill_t=None):
         self.t0, self.t1 = t0, t1
         self.frames, self.h = clip
         self.y0 = y0
@@ -156,6 +156,7 @@ class CardScene:
                                                radius=56, fill=WHITE))
         self.mask = rounded_mask(CARD_W, self.h, 44)
         self.extra = extra
+        self.pill_t = pill_t if pill_t is not None else t0 + 0.4
 
     def draw(self, f, t):
         lt = t - self.t0
@@ -175,7 +176,7 @@ class CardScene:
         for i, h in enumerate(self.heads):
             pop(f, h, t, self.t0 + 0.05 + 0.12 * i)
         if self.pill:
-            pop(f, self.pill, t, self.t0 + 0.4)
+            pop(f, self.pill, t, self.pill_t)
         if self.extra:
             self.extra(f, t)
 
@@ -204,28 +205,27 @@ SCREEN_SLICE = (0, 30, 720, 760)
 
 scenes = []
 
-# 1 - hook (0 - 5.36)
+# 1 - hook (0 - 4.62)
 class Hook(CardScene):
     def __init__(self):
-        super().__init__(0.0, 5.36, ["Mujhe baking", "bilkul nahi aati…"], [INK, INK], None,
-                         card_clip("c_hook", "WA0012", 12.4, 5.0, 5.36, SCREEN_MODEL))
+        super().__init__(0.0, 4.62, ["Mujhe baking", "bilkul nahi aati…"], [INK, INK], None,
+                         card_clip("c_hook", "WA0012", 12.4, 4.6, 4.62, SCREEN_MODEL), pill_t=2.3)
         self.pill = pill_sprite("phir bhi cookie business?", 420)
         self.emo = sprite(lambda im: emoji(im, "\U0001F36A", 950, 530, 110))
         self.badge = sprite(lambda im: brand_logo(im, 540, self.y0 + self.h + 130, 170))
 
     def draw(self, f, t):
         super().draw(f, t)
-        pop(f, self.pill, t, 2.25)          # "phir bhi..."
-        pop(f, self.emo, t, 2.7, rot=8 * math.sin(t * 5))
+        pop(f, self.emo, t, 2.75, rot=8 * math.sin(t * 5))
         pop(f, self.badge, t, 0.6)
 
 
 scenes.append(Hook())
 
 
-# 2 - Day 1 title (5.36 - 10.6)
+# 2 - Day 1 title (4.62 - 8.5)
 class DayOne:
-    t0, t1 = 5.36, 10.6
+    t0, t1 = 4.62, 8.5
 
     def __init__(self):
         self.day = sprite(lambda im: pill(im, 540, 470, "DAY 1", font("Fredoka", 150, "Bold"), padx=90, pady=30))
@@ -237,23 +237,23 @@ class DayOne:
     def draw(self, f, t):
         lt = t - self.t0
         pop(f, self.day, t, self.t0, dur=0.5)
-        pop(f, self.l1, t, 6.9)
-        pop(f, self.l2, t, 8.3)
-        wipe(f, self.l3, t, 9.0, 0.8)
+        pop(f, self.l1, t, 5.4)
+        pop(f, self.l2, t, 6.3)
+        wipe(f, self.l3, t, 6.9, 0.7)
         p = ease_out(lt / 1.0)
         put(f, self.ck, dx=-700 * (1 - p), rot=360 * (1 - p) + 4 * math.sin(lt * 3), dy=6 * math.sin(lt * 4))
 
 
 scenes.append(DayOne())
 
-# 3 - printer footage (10.6 - 13.1)
-scenes.append(FullScene(10.6, 13.1, clip_frames("f_print_a", src("WA0010"), 0.0, 2.4, 2.5, (0, 0, 720, 1280), (W, H)),
+# 3 - printer footage (8.5 - 10.75)
+scenes.append(FullScene(8.5, 10.75, clip_frames("f_print_a", src("WA0010"), 0.0, 2.4, 2.25, (0, 0, 720, 1280), (W, H)),
                         "mera 3D printer"))
 
 
-# 4 - idea: what to make? -> cookie cutters! (13.1 - 20.0)
+# 4 - idea: what to make? -> cookie cutters! (10.75 - 16.85)
 class Idea:
-    t0, t1 = 13.1, 20.0
+    t0, t1 = 10.75, 16.85
 
     def __init__(self):
         self.heads = header_sprites(["Aisa kya product", "banaun jo main", "sell kar sakun?"], 230,
@@ -282,15 +282,15 @@ class Idea:
         rise(f, self.printer, t, self.t0, dist=300)
         for i, h in enumerate(self.heads):
             pop(f, h, t, self.t0 + 0.1 + 0.15 * i)
-        pop(f, self.dots[0], t, 13.8, dur=0.25)
-        pop(f, self.dots[1], t, 14.0, dur=0.25)
-        idea_t = 17.1  # "idea"
+        pop(f, self.dots[0], t, 11.3, dur=0.25)
+        pop(f, self.dots[1], t, 11.5, dur=0.25)
+        idea_t = 14.9  # "idea"
         if t < idea_t + 0.3:
-            pop(f, self.bubble, t, 14.2)
+            pop(f, self.bubble, t, 11.7)
         else:
             put(f, self.bubble)
         if t < idea_t:
-            pop(f, self.q, t, 14.5, rot=10 * math.sin(lt * 6))
+            pop(f, self.q, t, 12.0, rot=10 * math.sin(lt * 6))
         else:
             q = 1 - clamp((t - idea_t) / 0.15)
             put(f, self.q, scale=q, alpha=q)
@@ -298,28 +298,26 @@ class Idea:
                 scale=1 + 0.05 * math.sin((t - idea_t) * 10))
             pop(f, self.bulb, t, idea_t, dur=0.35)
             # header swaps for the answer
-        if t >= 17.8:
-            pop(f, self.big, t, 17.8, dur=0.35, rot=-3)
+        if t >= 15.5:
+            pop(f, self.big, t, 15.5, dur=0.35, rot=-3)
 
 
 scenes.append(Idea())
 
-# 5 - Google search (20.0 - 24.5)
-scenes.append(CardScene(20.0, 24.5, ["Market mein", "cute designs?"], [INK, PINK_D], "easily milte hi nahi!",
-                        card_clip("c_search", "WA0011", 0.0, 6.5, 4.5, SCREEN_SEARCH)))
+# 5 - Google search (16.85 - 22.6)
+scenes.append(CardScene(16.85, 22.6, ["Different shapes?", "Cartoon characters?"], [INK, PINK_D],
+                        "easily nahi milte!", card_clip("c_search", "WA0011", 0.0, 8.0, 5.75, SCREEN_SEARCH),
+                        pill_t=20.9))
 
-# 6 - 3D model (24.5 - 30.2)
-scenes.append(CardScene(24.5, 30.2, ["Koi bhi shape,", "koi bhi character"], [INK, PINK_D], "3D model  >  print",
-                        card_clip("c_model", "WA0012", 0.0, 12.0, 5.7, SCREEN_MODEL)))
-
-# 7 - slicing (30.2 - 34.8)
-scenes.append(CardScene(30.2, 34.8, ["…and then", "I can sell it!"], [INK, PINK_D], None,
-                        card_clip("c_slice", "WA0013", 5.0, 23.0, 4.6, SCREEN_SLICE)))
+# 6 - 3D model (22.6 - 27.3)
+scenes.append(CardScene(22.6, 27.3, ["Toh kyun na main", "3D print karke"], [INK, PINK_D], "sell karun?",
+                        card_clip("c_model", "WA0012", 0.0, 12.0, 4.7, SCREEN_MODEL), pill_t=25.35))
 
 
-# 8 - market gap (34.8 - 43.2)
+
+# 8 - market gap (27.3 - 34.85)
 class Gap:
-    t0, t1 = 34.8, 43.2
+    t0, t1 = 27.3, 34.85
     px0, py0, px1, py1 = 210, 430, 870, 1640
 
     def __init__(self):
@@ -364,11 +362,11 @@ class Gap:
             pop(f, h, t, self.t0 + 0.05 + 0.12 * i)
         rise(f, self.phone, t, self.t0, dist=400, dur=0.6)
         for i, r in enumerate(self.rows):
-            t_in = 35.7 + i * 0.75
+            t_in = 28.4 + i * 0.6
             p = ease_out((t - t_in) / 0.4)
             if p > 0:
                 put(f, r, dx=500 * (1 - p), alpha=clamp(p * 2))
-        st = 39.7  # "bahut kam"
+        st = 31.15  # "bahut kam"
         if t >= st:
             p = clamp((t - st) / 0.22)
             shake = 10 * math.sin((t - st) * 60) * (1 - clamp((t - st) / 0.5)) if p >= 1 else 0
@@ -378,9 +376,9 @@ class Gap:
 scenes.append(Gap())
 
 
-# 9 - decision (43.2 - 51.5)
+# 9 - decision (34.85 - 43.3)
 class Decision:
-    t0, t1 = 43.2, 51.5
+    t0, t1 = 34.85, 43.3
 
     def __init__(self):
         self.q = header_sprites(["Toh kyun na", "main hi start karun?"], 150, colors=[INK, PINK_D], size=76)
@@ -388,7 +386,7 @@ class Decision:
         self.track = sprite(lambda im: card(im, (130, 520, 950, 610), radius=45, fill=WHITE, outline=PINK_L, width=6))
         self.zero = sprite(lambda im: text_c(im, 540, 630, "0%", font("Fredoka", 210, "Bold"), fill=PINK_D, stroke=10))
         self.why1 = sprite(lambda im: text_c(im, 540, 930, "…but why not", font("Caveat", 120), fill=INK))
-        self.why2 = sprite(lambda im: text_c(im, 540, 1060, "give it a shot?", font("Caveat", 120), fill=INK))
+        self.why2 = sprite(lambda im: text_c(im, 540, 1060, "give it a try!", font("Caveat", 120), fill=INK))
         self.ck = sprite(lambda im: cookie(im, 540, 1450, 200, bite=True, seed=7))
         self.chef = sprite(lambda im: emoji(im, "\U0001F469\u200D\U0001F373", 540, 900, 420))
         self.chef_txt = sprite(lambda im: pill(im, 540, 1180, "main? baker? \U0001F605".replace(" \U0001F605", ""),
@@ -397,15 +395,15 @@ class Decision:
     def draw(self, f, t):
         for i, h in enumerate(self.q):
             pop(f, h, t, self.t0 + 0.1 + 0.15 * i)
-        if t < 46.7:
-            out = 1 - clamp((t - 46.3) / 0.3)
-            if t < 46.3:
-                pop(f, self.chef, t, 43.7, dur=0.5, dy=10 * math.sin((t - 43.7) * 4))
-                pop(f, self.chef_txt, t, 44.6)
+        if t < 38.4:
+            out = 1 - clamp((t - 38.0) / 0.3)
+            if t < 38.0:
+                pop(f, self.chef, t, 35.5, dur=0.5, dy=10 * math.sin((t - 35.5) * 4))
+                pop(f, self.chef_txt, t, 36.9)
             else:
                 put(f, self.chef, scale=out, alpha=out)
                 put(f, self.chef_txt, scale=out, alpha=out)
-        bt = 46.5
+        bt = 38.3
         if t >= bt:
             rise(f, self.label, t, bt)
             rise(f, self.track, t, bt)
@@ -417,32 +415,32 @@ class Decision:
             x1 = 142 + 40 + fill * (938 - 182)
             if p > -0.3:
                 ImageDraw.Draw(f).rounded_rectangle((142, 532, x1, 598), 33, fill=PINK)
-            if t >= 48.2:  # "zero"
-                pop(f, self.zero, t, 48.2, dur=0.3, dx=8 * math.sin((t - 48.2) * 50) * (1 - clamp((t - 48.2) / 0.5)))
-        wipe(f, self.why1, t, 48.95, 0.6)
-        wipe(f, self.why2, t, 49.5, 0.6)
-        if t >= 49.9:
-            p = clamp((t - 49.9) / 0.5)
+            if t >= 39.3:  # "zero"
+                pop(f, self.zero, t, 39.3, dur=0.3, dx=8 * math.sin((t - 39.3) * 50) * (1 - clamp((t - 39.3) / 0.5)))
+        wipe(f, self.why1, t, 40.1, 0.6)
+        wipe(f, self.why2, t, 40.85, 0.6)
+        if t >= 41.4:
+            p = clamp((t - 41.4) / 0.5)
             put(f, self.ck, scale=0.5 + 0.5 * ease_back(p), alpha=clamp(p * 3),
-                dy=-20 * abs(math.sin((t - 49.9) * 4)) * (1 - clamp((t - 50.4) / 1.5)))
+                dy=-20 * abs(math.sin((t - 41.4) * 4)) * (1 - clamp((t - 41.9) / 1.5)))
 
 
 scenes.append(Decision())
 
-# 10 - printing the first cutter (51.5 - 55.5)
-scenes.append(FullScene(51.5, 55.5, clip_frames("f_print_b", src("WA0010"), 3.4, 6.6, 4.0, (0, 0, 720, 1280), (W, H)),
+# 10 - printing the first cutter (43.3 - 46.4)
+scenes.append(FullScene(43.3, 46.4, clip_frames("f_print_b", src("WA0010"), 5.0, 4.6, 3.1, (0, 0, 720, 1280), (W, H)),
                         "mera pehla cookie cutter… printing!", zoom=(1.04, 1.12)))
 
 
-# 11 - end card (55.5 - end)
+# 11 - end card (46.4 - end)
 class End:
-    t0, t1 = 55.5, TOTAL
+    t0, t1 = 46.4, TOTAL
 
     def __init__(self):
         self.day = sprite(lambda im: pill(im, 540, 230, "DAY 1 DONE", font("Fredoka", 60, "SemiBold"), padx=60))
         self.logo = sprite(lambda im: brand_logo(im, 540, 760, 720))
         self.kal = sprite(lambda im: text_c(im, 540, 1170, "Kal: cutter reveal!", font("Fredoka", 74, "SemiBold")))
-        self.fol = sprite(lambda im: text_c(im, 540, 1275, "follow karo, saath mein seekhte hain",
+        self.fol = sprite(lambda im: text_c(im, 540, 1275, "follow for my journey!",
                                             font("Caveat", 62), fill=PINK_D))
         rng = random.Random(5)
         self.hearts = []
@@ -463,9 +461,9 @@ class End:
         if p > 0:
             put(f, self.logo, scale=0.4 + 0.6 * ease_back(p), alpha=clamp(p * 3),
                 rot=6 * math.sin(lt * 8) * (1 - clamp(lt / 0.9)))
-        pop(f, self.kal, t, 55.75)
-        pop(f, self.day, t, 56.3)
-        wipe(f, self.fol, t, 57.5, 1.0)
+        pop(f, self.kal, t, 46.5)
+        pop(f, self.day, t, 47.0)
+        wipe(f, self.fol, t, 47.9, 1.0)
 
 
 scenes.append(End())
