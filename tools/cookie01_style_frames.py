@@ -14,10 +14,10 @@ os.makedirs(OUT, exist_ok=True)
 # ------------------------------------------------------------ 1. logo / Day 1 card
 def f_logo():
     img = canvas()
-    brand_logo(img, 540, 760, 760)
-    pill(img, 540, 1200, "DAY 1", font("Fredoka", 64, "SemiBold"), padx=60)
-    text_c(img, 540, 1330, "zero baking skills se cookie business tak",
-           font("Caveat", 58), fill=INK)
+    pill(img, 540, 230, "DAY 1 DONE", font("Fredoka", 60, "SemiBold"), padx=60)
+    brand_logo(img, 540, 760, 720)
+    text_c(img, 540, 1170, "Kal: cutter reveal!", font("Fredoka", 74, "SemiBold"), fill=INK)
+    text_c(img, 540, 1275, "follow karo, saath mein seekhte hain", font("Caveat", 62), fill=PINK_D)
     return img
 
 
@@ -129,8 +129,8 @@ def f_decision():
     return img
 
 
-frames = {"1_logo_day1": f_logo, "2_hook_on_footage": f_hook, "3_idea": f_idea,
-          "4_market_gap": f_research, "5_zero_experience": f_decision}
+frames = {"1_hook_on_footage": f_hook, "2_idea": f_idea, "3_market_gap": f_research,
+          "4_zero_experience": f_decision, "5_end_card": f_logo}
 for name, fn in frames.items():
     finish(fn()).save(os.path.join(OUT, name + ".png"))
     print("wrote", name)

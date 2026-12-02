@@ -5,7 +5,7 @@ Set COOKIE_FONTS to a folder holding Fredoka.ttf, Baloo2.ttf and Caveat.ttf
 (Google Fonts variable TTFs).
 """
 import math, os, random
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 W, H = 1080, 1920
 K = 2  # supersample factor
@@ -66,23 +66,32 @@ def heart(d, cx, cy, s, fill, rot=0):
 LOGO = os.environ.get("COOKIE_LOGO", "logo.png")
 
 
-def brand_logo(img, cx, cy, dia, ring=True):
-    """Paste the round Instagram logo (circle-cropped) centred at (cx, cy)."""
+def logo_rgba():
+    """Logo with the off-white square background removed (flood-filled from the corners),
+    so only the round badge with its pink ring remains, with a soft anti-aliased edge."""
     lg = Image.open(LOGO).convert("RGB")
-    c, r = (627, 632), 622
-    lg = lg.crop((c[0] - r, c[1] - r, c[0] + r, c[1] + r)).resize((dia * K, dia * K), Image.LANCZOS)
-    m = Image.new("L", (dia * K * 2, dia * K * 2), 0)
-    ImageDraw.Draw(m).ellipse([0, 0, dia * K * 2, dia * K * 2], fill=255)
-    m = m.resize((dia * K, dia * K), Image.LANCZOS)
-    x, y = int((cx - dia / 2) * K), int((cy - dia / 2) * K)
-    if ring:
-        sh = Image.new("L", img.size, 0)
-        ImageDraw.Draw(sh).ellipse(S(cx - dia / 2, cy - dia / 2 + 14, cx + dia / 2, cy + dia / 2 + 14), fill=70)
-        sh = sh.filter(ImageFilter.GaussianBlur(22 * K))
-        img.paste(Image.new("RGB", img.size, (120, 70, 50)), (0, 0), sh)
-    img.paste(lg, (x, y), m)
+    key = lg.copy()
+    for xy in [(0, 0), (lg.width - 1, 0), (0, lg.height - 1), (lg.width - 1, lg.height - 1)]:
+        ImageDraw.floodfill(key, xy, (255, 0, 255), thresh=18)
+    a = Image.eval(ImageChops.difference(key, Image.new("RGB", key.size, (255, 0, 255))).convert("L"),
+                   lambda v: 255 if v > 8 else 0)
+    a = a.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.6))
+    out = lg.convert("RGBA")
+    out.putalpha(a)
+    return out.crop(a.getbbox())
 
 
+def brand_logo(img, cx, cy, dia, glow=True):
+    """Paste the round logo centred at (cx, cy) with a soft pink glow behind it."""
+    lg = logo_rgba()
+    lg = lg.resize((dia * K, int(dia * K * lg.height / lg.width)), Image.LANCZOS)
+    if glow:
+        g = Image.new("L", img.size, 0)
+        r = dia / 2
+        ImageDraw.Draw(g).ellipse(S(cx - r, cy - r, cx + r, cy + r), fill=110)
+        g = g.filter(ImageFilter.GaussianBlur(dia * 0.09 * K))
+        img.paste(Image.new("RGB", img.size, (248, 196, 196)), (0, 0), g)
+    img.paste(lg, (int(cx * K - lg.width / 2), int(cy * K - lg.height / 2)), lg)
 def finish(img):
     return img.resize((W, H), Image.LANCZOS)
 
