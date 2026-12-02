@@ -188,3 +188,21 @@ def safe_guides(img):
     d = ImageDraw.Draw(img)
     d.rectangle(S(0, 1500, W, H), outline=(0, 0, 255), width=4)
     d.rectangle(S(900, 900, W, 1500), outline=(0, 0, 255), width=4)
+
+
+def printer_icon(img, cx, cy, s=1.0):
+    d = ImageDraw.Draw(img)
+    g, gd = (236, 236, 240), (190, 190, 200)
+    card(img, (cx - 230 * s, cy - 230 * s, cx + 230 * s, cy + 230 * s), 40 * s, fill=g)
+    d.rounded_rectangle(S(cx - 190 * s, cy - 180 * s, cx + 190 * s, cy - 150 * s), 12 * K, fill=gd)
+    d.rounded_rectangle(S(cx - 55 * s, cy - 175 * s, cx + 35 * s, cy - 60 * s), 16 * K, fill=WHITE,
+                        outline=gd, width=4 * K)
+    d.polygon(S(cx - 25 * s, cy - 60 * s, cx + 5 * s, cy - 60 * s, cx - 10 * s, cy - 30 * s), fill=gd)
+    d.rounded_rectangle(S(cx - 200 * s, cy + 120 * s, cx + 200 * s, cy + 150 * s), 10 * K, fill=(140, 120, 100))
+    d.rounded_rectangle(S(cx - 70 * s, cy + 40 * s, cx + 50 * s, cy + 120 * s), 22 * K, fill=PINK)
+    d.rounded_rectangle(S(cx - 130 * s, cy + 165 * s, cx - 30 * s, cy + 215 * s), 14 * K, fill=(96, 190, 200))
+    # filament spool feeding the nozzle
+    sx, sy, sr = cx - 150 * s, cy - 300 * s, 85 * s
+    d.line(S(sx - sr * 0.6, sy + sr * 0.5, cx - 10 * s, cy - 175 * s), fill=PINK, width=int(8 * K * s))
+    d.ellipse(S(sx - sr, sy - sr, sx + sr, sy + sr), fill=PINK, outline=PINK_D, width=int(6 * K * s))
+    d.ellipse(S(sx - sr * 0.35, sy - sr * 0.35, sx + sr * 0.35, sy + sr * 0.35), fill=(236, 236, 240))
