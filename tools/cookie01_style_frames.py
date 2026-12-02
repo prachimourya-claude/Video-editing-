@@ -14,10 +14,9 @@ os.makedirs(OUT, exist_ok=True)
 # ------------------------------------------------------------ 1. logo / Day 1 card
 def f_logo():
     img = canvas()
-    cookie(img, 540, 560, 230, seed=2)
-    logo(img, 540, 880)
-    pill(img, 540, 1240, "DAY 1", font("Fredoka", 64, "SemiBold"), padx=60)
-    text_c(img, 540, 1370, "zero baking skills se cookie business tak",
+    brand_logo(img, 540, 760, 760)
+    pill(img, 540, 1200, "DAY 1", font("Fredoka", 64, "SemiBold"), padx=60)
+    text_c(img, 540, 1330, "zero baking skills se cookie business tak",
            font("Caveat", 58), fill=INK)
     return img
 
@@ -39,7 +38,7 @@ def f_hook():
     text_c(img, 540, 300, "bilkul nahi aati…", f, fill=INK)
     pill(img, 540, 420, "phir bhi cookie business?", font("Fredoka", 52, "Medium"))
     emoji(img, "\U0001F36A", 950, 530, 110)
-    text_c(img, 540, y0 + h + 50, "the Cookie Store", font("Caveat", 54), fill=PINK_D)
+    brand_logo(img, 540, y0 + h + 130, 170)
     return img
 
 

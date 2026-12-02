@@ -12,15 +12,15 @@ K = 2  # supersample factor
 FONTS = os.environ.get("COOKIE_FONTS", "fonts")
 EMOJI = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
 
-CREAM = (255, 246, 238)
-CREAM2 = (252, 232, 228)
-PINK = (241, 134, 172)      # matches the printed cutter
-PINK_D = (214, 92, 138)
-PINK_L = (250, 205, 221)
+CREAM = (255, 247, 235)
+CREAM2 = (253, 236, 222)   # logo background cream
+PINK = (242, 122, 140)      # logo hearts
+PINK_D = (212, 78, 98)
+PINK_L = (250, 200, 206)
 COOKIE = (222, 170, 108)
 COOKIE_D = (186, 128, 70)
 CHIP = (92, 52, 30)
-INK = (92, 52, 30)          # chocolate brown text
+INK = (114, 43, 7)          # logo chocolate brown
 WHITE = (255, 255, 255)
 RED = (229, 72, 77)
 SUN = (255, 201, 71)
@@ -44,11 +44,43 @@ def canvas(c1=CREAM, c2=CREAM2):
         col = tuple(int(c1[i] * (1 - t) + c2[i] * t) for i in range(3))
         d.rectangle([0, y, W * K, y + 4], fill=col)
     rng = random.Random(3)
-    for _ in range(60):
+    for _ in range(34):
         x, y = rng.randrange(W * K), rng.randrange(H * K)
-        r = rng.choice([6, 8, 10]) * K
-        d.ellipse([x - r, y - r, x + r, y + r], fill=(250, 214, 224))
+        heart(d, x / K, y / K, rng.choice([14, 18, 24]), (250, 216, 212), rng.uniform(-25, 25))
     return img
+
+
+def heart(d, cx, cy, s, fill, rot=0):
+    """Small heart centred at (cx, cy), size s (1x px)."""
+    pts = []
+    for i in range(60):
+        t = 2 * math.pi * i / 60
+        x = 16 * math.sin(t) ** 3
+        y = -(13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))
+        a = math.radians(rot)
+        xr, yr = x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
+        pts.append(((cx + xr * s / 32) * K, (cy + yr * s / 32) * K))
+    d.polygon(pts, fill=fill)
+
+
+LOGO = os.environ.get("COOKIE_LOGO", "logo.png")
+
+
+def brand_logo(img, cx, cy, dia, ring=True):
+    """Paste the round Instagram logo (circle-cropped) centred at (cx, cy)."""
+    lg = Image.open(LOGO).convert("RGB")
+    c, r = (627, 632), 622
+    lg = lg.crop((c[0] - r, c[1] - r, c[0] + r, c[1] + r)).resize((dia * K, dia * K), Image.LANCZOS)
+    m = Image.new("L", (dia * K * 2, dia * K * 2), 0)
+    ImageDraw.Draw(m).ellipse([0, 0, dia * K * 2, dia * K * 2], fill=255)
+    m = m.resize((dia * K, dia * K), Image.LANCZOS)
+    x, y = int((cx - dia / 2) * K), int((cy - dia / 2) * K)
+    if ring:
+        sh = Image.new("L", img.size, 0)
+        ImageDraw.Draw(sh).ellipse(S(cx - dia / 2, cy - dia / 2 + 14, cx + dia / 2, cy + dia / 2 + 14), fill=70)
+        sh = sh.filter(ImageFilter.GaussianBlur(22 * K))
+        img.paste(Image.new("RGB", img.size, (120, 70, 50)), (0, 0), sh)
+    img.paste(lg, (x, y), m)
 
 
 def finish(img):
