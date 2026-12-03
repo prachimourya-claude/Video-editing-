@@ -235,16 +235,18 @@ class CTA:
 scenes.append(CTA())
 
 
-# 11 - end card (43.5 - end). "Aur kal pehli baar cookie banaungi. Follow for my journey."
+# 11 - end card (43.5 - end). "Stay tuned for the next video. Follow for my journey."
 class End:
     t0, t1 = 43.5, TOTAL
 
     def __init__(self):
         self.day = sprite(lambda im: pill(im, 540, 230, "DAY 2 DONE", font("Fredoka", 60, "SemiBold"), padx=60))
         self.logo = sprite(lambda im: brand_logo(im, 540, 760, 720))
-        self.kal = sprite(lambda im: text_c(im, 540, 1170, "Kal: first cookie ever!", font("Fredoka", 74, "SemiBold")))
-        self.fol = sprite(lambda im: text_c(im, 540, 1275, "follow for my journey!", font("Caveat", 62), fill=PINK_D))
-        self.dm = sprite(lambda im: pill(im, 540, 1390, "custom cutters: DM us", font("Fredoka", 46, "Medium"),
+        self.kal = sprite(lambda im: (text_c(im, 540, 1150, "Stay tuned for", font("Fredoka", 74, "SemiBold")),
+                                      text_c(im, 540, 1240, "the next video!", font("Fredoka", 74, "SemiBold"),
+                                             fill=PINK_D)))
+        self.fol = sprite(lambda im: text_c(im, 540, 1350, "follow for my journey!", font("Caveat", 62), fill=PINK_D))
+        self.dm = sprite(lambda im: pill(im, 540, 1450, "custom cutters: DM us", font("Fredoka", 46, "Medium"),
                                          fill=WHITE, color=PINK_D, padx=36, pady=14))
         rng = random.Random(5)
         self.hearts = []
